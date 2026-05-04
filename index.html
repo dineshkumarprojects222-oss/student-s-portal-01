@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EduVault - Student Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --elevated: #1c1c1c;
+            --accent: #00d68f;
+            --accent-dim: #00b377;
+            --accent-glow: rgba(0, 214, 143, 0.12);
+            --fg: #f0f0f0;
+            --muted: #777;
+            --border: #262626;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --info: #1e90ff;
+            --radius: 12px
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        .bg-anim {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 600px 400px at 15% 25%, rgba(0, 214, 143, 0.05), transparent), radial-gradient(ellipse 500px 500px at 85% 75%, rgba(0, 179, 119, 0.03), transparent)
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.025;
+            background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+            background-size: 60px 60px
+        }
+
+        .page {
+            display: none;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeUp .4s ease
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .toast {
+            padding: 13px 20px;
+            border-radius: 10px;
+            font-size: .87rem;
+            color: #fff;
+            min-width: 250px;
+            max-width: 360px;
+            animation: tIn .3s ease, tOut .3s ease 2.7s forwards;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .45);
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #00b377, #00d68f)
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #cc3344, #ff4757)
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, #1565c0, #1e90ff)
+        }
+
+        @keyframes tIn {
+            from {
+                transform: translateX(110%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes tOut {
+            from {
+                opacity: 1
+            }
+
+            to {
+                transform: translateX(110%);
+                opacity: 0
+            }
+        }
+
+        .login-page {
+            justify-content: center;
+            align-items: center;
+            padding: 20px
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 40px 32px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, .5)
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px
+        }
+
+        .login-logo .ic {
+            width: 62px;
+            height: 62px;
+            border-radius: 16px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(0, 214, 143, .25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--accent);
+            margin-bottom: 14px
+        }
+
+        .login-logo h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -.5px
+        }
+
+        .login-logo h1 span {
+            color: var(--accent)
+        }
+
+        .login-logo p {
+            color: var(--muted);
+            font-size: .83rem;
+            margin-top: 5px
+        }
+
+        .tab-group {
+            display: flex;
+            background: var(--elevated);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 26px
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: .88rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .3s
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(0, 214, 143, .25)
+        }
+
+        .fg {
+            margin-bottom: 16px
+        }
+
+        .fg label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 7px
+        }
+
+        .iw {
+            position: relative;
+            display: flex;
+            align-items: center
+        }
+
+        .iw i {
+            position: absolute;
+            left: 13px;
+            color: var(--muted);
+            font-size: .88rem;
+            pointer-events: none
+        }
+
+        .iw input,
+        .iw select {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--fg);
+            font-family: inherit;
+            font-size: .9rem;
+            outline: none;
+            transition: all .25s
+        }
+
+        .iw input:focus,
+        .iw select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow)
+        }
+
+        .iw input::placeholder {
+            color: #4a4a4a
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: .93rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .25s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .btn-p {
+            background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(0, 214, 143, .2)
+        }
+
+        .btn-p:active {
+            transform: scale(.97)
+        }
+
+        .btn-s {
+            background: var(--elevated);
+            color: var(--fg);
+            border: 1px solid var(--border)
+        }
+
+        .btn-d {
+            background: rgba(255, 71, 87, .12);
+            color: var(--danger);
+            border: 1px solid rgba(255, 71, 87, .25)
+        }
+
+        .btn-w {
+            background: rgba(255, 165, 2, .12);
+            color: var(--warning);
+            border: 1px solid rgba(255, 165, 2, .25)
+        }
+
+        .btn-sm {
+            padding: 9px 18px;
+            font-size: .82rem;
+            width: auto;
+            border-radius: 8px
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: .84rem;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px
+        }
+
+        .ff {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: .84rem
+        }
+
+        .tc {
+            display: none
+        }
+
+        .tc.active {
+            display: block;
+            animation: fadeUp .3s ease
+        }
+
+        .sb {
+            background: rgba(0, 214, 143, .08);
+            border: 1px solid rgba(0, 214, 143, .2);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .84rem;
+            color: var(--accent)
+        }
+
+        .dp {
+            min-height: 100vh
+        }
+
+        .dh {
+            background: rgba(20, 20, 20, .92);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px)
+        }
+
+        .dh .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .dh .brand .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent)
+        }
+
+        .dh .brand span {
+            font-weight: 700;
+            font-size: 1.08rem
+        }
+
+        .dh .brand span em {
+            color: var(--accent);
+            font-style: normal
+        }
+
+        .dh .ui {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .dh .av {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(0, 214, 143, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--accent)
+        }
+
+        .lo {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: .76rem;
+            cursor: pointer;
+            transition: all .25s;
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .lo:hover {
+            border-color: var(--danger);
+            color: var(--danger)
+        }
+
+        .db {
+            padding: 22px;
+            max-width: 1120px;
+            margin: 0 auto;
+            width: 100%
+        }
+
+        .sg {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px
+        }
+
+        .sc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            transition: all .25s
+        }
+
+        .sc:hover {
+            border-color: rgba(0, 214, 143, .2);
+            transform: translateY(-2px)
+        }
+
+        .sc .si {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .92rem;
+            margin-bottom: 10px
+        }
+
+        .sc .si.g {
+            background: var(--accent-glow);
+            color: var(--accent)
+        }
+
+        .sc .si.b {
+            background: rgba(30, 144, 255, .12);
+            color: var(--info)
+        }
+
+        .sc .si.o {
+            background: rgba(255, 165, 2, .12);
+            color: var(--warning)
+        }
+
+        .sc .si.r {
+            background: rgba(255, 71, 87, .12);
+            color: var(--danger)
+        }
+
+        .sc .sn {
+            font-size: 1.45rem;
+            font-weight: 700
+        }
+
+        .sc .sl {
+            font-size: .75rem;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .sh {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .sh h2 {
+            font-size: 1.1rem;
+            font-weight: 600
+        }
+
+        .sbx {
+            display: flex;
+            align-items: center;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 14px
+        }
+
+        .sbx i {
+            color: var(--muted);
+            font-size: .83rem
+        }
+
+        .sbx input {
+            background: none;
+            border: none;
+            padding: 9px 10px;
+            color: var(--fg);
+            font-family: inherit;
+            font-size: .84rem;
+            outline: none;
+            width: 160px
+        }
+
+        .sbx input::placeholder {
+            color: #4a4a4a
+        }
+
+        .fc {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch
+        }
+
+        .fc::-webkit-scrollbar {
+            display: none
+        }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            transition: all .25s;
+            font-family: inherit
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+            font-weight: 600;
+            box-shadow: 0 3px 12px rgba(0, 214, 143, .2)
+        }
+
+        .ng {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px
+        }
+
+        .nc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: all .25s;
+            position: relative;
+            overflow: hidden
+        }
+
+        .nc::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+            opacity: 0;
+            transition: opacity .25s
+        }
+
+        .nc:hover {
+            border-color: rgba(0, 214, 143, .25);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .3)
+        }
+
+        .nc:hover::before {
+            opacity: 1
+        }
+
+        .nc .ns {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: .7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 11px
+        }
+
+        .nc .nt {
+            font-size: .96rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4
+        }
+
+        .nc .nd {
+            font-size: .8rem;
+            color: var(--muted);
+            line-height: 1.55;
+            margin-bottom: 13px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden
+        }
+
+        .nc .nm {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .73rem;
+            color: var(--muted)
+        }
+
+        .nc .nm .an {
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .nc .nm .an .md {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent)
+        }
+
+        .nc .nf {
+            display: flex;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: .75rem;
+            color: var(--muted)
+        }
+
+        .nc .na {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px
+        }
+
+        .sm-math {
+            background: rgba(0, 214, 143, .12);
+            color: #00d68f
+        }
+
+        .sm-phy {
+            background: rgba(30, 144, 255, .12);
+            color: #1e90ff
+        }
+
+        .sm-chem {
+            background: rgba(255, 165, 2, .12);
+            color: #ffa502
+        }
+
+        .sm-bio {
+            background: rgba(46, 213, 115, .12);
+            color: #2ed573
+        }
+
+        .sm-eng {
+            background: rgba(255, 107, 129, .12);
+            color: #ff6b81
+        }
+
+        .sm-cs {
+            background: rgba(162, 155, 254, .12);
+            color: #a29bfe
+        }
+
+        .sm-hin {
+            background: rgba(253, 203, 110, .12);
+            color: #fdcb6e
+        }
+
+        .sm-oth {
+            background: rgba(136, 136, 136, .12);
+            color: #999
+        }
+
+        .uc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px
+        }
+
+        .uc h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .uc h3 i {
+            color: var(--accent)
+        }
+
+        .uf {
+            display: grid;
+            gap: 14px
+        }
+
+        .uf .fr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .fd {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 28px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+            position: relative;
+            overflow: hidden
+        }
+
+        .fd:hover,
+        .fd.dov {
+            border-color: var(--accent);
+            background: var(--accent-glow)
+        }
+
+        .fd i {
+            font-size: 2rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+            display: block
+        }
+
+        .fd p {
+            font-size: .83rem;
+            color: var(--muted)
+        }
+
+        .fd input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer
+        }
+
+        .fn {
+            margin-top: 10px;
+            font-size: .82rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 500
+        }
+
+        .es {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted)
+        }
+
+        .es i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: .25;
+            display: block
+        }
+
+        .es p {
+            font-size: .92rem
+        }
+
+        .mo {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .mo.active {
+            display: flex
+        }
+
+        .mb {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 420px;
+            width: 100%;
+            animation: fadeUp .3s ease;
+            text-align: center
+        }
+
+        .mb .bi {
+            font-size: 2.2rem;
+            margin-bottom: 14px;
+            display: block
+        }
+
+        .mb h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px
+        }
+
+        .mb p {
+            color: var(--muted);
+            font-size: .85rem;
+            margin-bottom: 20px;
+            line-height: 1.5
+        }
+
+        .mb .ma {
+            display: flex;
+            gap: 10px
+        }
+
+        .mb .ma .btn {
+            flex: 1
+        }
+
+        .sp {
+            justify-content: center;
+            align-items: center;
+            padding: 20px
+        }
+
+        textarea {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--fg);
+            font-family: inherit;
+            font-size: .9rem;
+            outline: none;
+            transition: all .25s;
+            resize: vertical;
+            min-height: 70px
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow)
+        }
+
+        .tw {
+            position: relative
+        }
+
+        .tw i {
+            position: absolute;
+            left: 13px;
+            top: 13px;
+            color: var(--muted);
+            font-size: .88rem;
+            pointer-events: none
+        }
+
+        .tw textarea {
+            padding-left: 40px
+        }
+
+        .at {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 22px;
+            background: var(--elevated);
+            border-radius: 12px;
+            padding: 5px
+        }
+
+        .atb {
+            flex: 1;
+            padding: 10px 6px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: .8rem;
+            font-weight: 500;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all .25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px
+        }
+
+        .atb.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: 600;
+            box-shadow: 0 3px 12px rgba(0, 214, 143, .2)
+        }
+
+        .atb i {
+            font-size: .82rem
+        }
+
+        .ap {
+            display: none
+        }
+
+        .ap.active {
+            display: block;
+            animation: fadeUp .3s ease
+        }
+
+        .stw {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden
+        }
+
+        .st {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        .st thead {
+            background: var(--elevated)
+        }
+
+        .st th {
+            padding: 11px 12px;
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            text-align: left;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .st td {
+            padding: 10px 12px;
+            font-size: .82rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle
+        }
+
+        .st tbody tr {
+            transition: background .2s
+        }
+
+        .st tbody tr:hover {
+            background: rgba(0, 214, 143, .04)
+        }
+
+        .st tbody tr:last-child td {
+            border-bottom: none
+        }
+
+        .stn {
+            font-weight: 600;
+            color: var(--fg)
+        }
+
+        .ste {
+            color: var(--accent);
+            font-size: .8rem
+        }
+
+        .stp {
+            font-family: monospace;
+            font-size: .8rem;
+            color: var(--fg);
+            background: var(--elevated);
+            padding: 3px 7px;
+            border-radius: 5px;
+            display: inline-block
+        }
+
+        .std {
+            color: var(--muted);
+            font-size: .76rem
+        }
+
+        .stdl {
+            font-weight: 600;
+            color: var(--warning)
+        }
+
+        .sdb {
+            background: rgba(255, 71, 87, .1);
+            border: 1px solid rgba(255, 71, 87, .2);
+            color: var(--danger);
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: .74rem;
+            cursor: pointer;
+            transition: all .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .sdb:hover {
+            background: rgba(255, 71, 87, .2)
+        }
+
+        .svb {
+            background: rgba(30, 144, 255, .1);
+            border: 1px solid rgba(30, 144, 255, .2);
+            color: var(--info);
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: .74rem;
+            cursor: pointer;
+            transition: all .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-right: 5px
+        }
+
+        .svb:hover {
+            background: rgba(30, 144, 255, .2)
+        }
+
+        .STR {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch
+        }
+
+        .vd {
+            background: var(--elevated);
+            border-radius: 10px;
+            padding: 14px;
+            display: grid;
+            gap: 11px;
+            text-align: left
+        }
+
+        .vdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0
+        }
+
+        .vdr .vl {
+            font-size: .78rem;
+            color: var(--muted)
+        }
+
+        .vdr .vv {
+            font-size: .84rem;
+            font-weight: 500
+        }
+
+        .settings-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 0
+        }
+
+        .settings-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .settings-card h3 i {
+            color: var(--accent)
+        }
+
+        .reset-info {
+            background: rgba(255, 165, 2, .08);
+            border: 1px solid rgba(255, 165, 2, .2);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: .82rem;
+            color: var(--warning);
+            line-height: 1.5
+        }
+
+        .reset-info i {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 2px
+        }
+
+        .pwd-reset-form {
+            display: none
+        }
+
+        .pwd-reset-form.active {
+            display: block;
+            animation: fadeUp .3s ease
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg)
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px
+        }
+
+        @media(max-width:700px) {
+
+            .st th,
+            .st td {
+                padding: 9px 8px;
+                font-size: .76rem
+            }
+
+            .st .hm {
+                display: none
+            }
+
+            .login-card {
+                padding: 28px 20px
+            }
+
+            .uf .fr {
+                grid-template-columns: 1fr
+            }
+
+            .ng {
+                grid-template-columns: 1fr
+            }
+
+            .sbx input {
+                width: 110px
+            }
+
+            .dh {
+                padding: 0 14px
+            }
+
+            .db {
+                padding: 14px
+            }
+
+            .sc {
+                padding: 14px
+            }
+
+            .sc .sn {
+                font-size: 1.25rem
+            }
+
+            .nc .na {
+                flex-direction: column
+            }
+
+            .nc .na .btn {
+                width: 100%
+            }
+
+            .toast-container {
+                top: 10px;
+                right: 10px;
+                left: 10px
+            }
+
+            .toast {
+                min-width: auto
+            }
+
+            .atb {
+                font-size: .73rem;
+                padding: 8px 4px
+            }
+
+            .atb .tl {
+                display: none
+            }
+        }
+
+        @media(min-width:701px) {
+            .atb .tl {
+                display: inline
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-anim"></div>
+    <div class="bg-grid"></div>
+    <div class="toast-container" id="toastC"></div>
+
+    <!-- LOGIN -->
+    <div class="page login-page active" id="loginPage">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="ic"><i class="fas fa-graduation-cap"></i></div>
+                <h1>Edu<span>Vault</span></h1>
+                <p>Student Notes Portal</p>
+            </div>
+            <div id="sBnr" style="display:none"></div>
+            <div class="tab-group">
+                <button class="tab-btn active" onclick="sTab('admin')">Admin Login</button>
+                <button class="tab-btn" onclick="sTab('user')">Student Login</button>
+            </div>
+            <div class="tc active" id="atA">
+                <div class="fg"><label>Username</label>
+                    <div class="iw"><i class="fas fa-user-shield"></i><input type="text" id="aU"
+                            placeholder="Enter admin username" autocomplete="off" autocapitalize="off"></div>
+                </div>
+                <div class="fg"><label>Password</label>
+                    <div class="iw"><i class="fas fa-lock"></i><input type="password" id="aP"
+                            placeholder="Enter password"></div>
+                </div>
+                <button class="btn btn-p" onclick="aLogin()"><i class="fas fa-arrow-right-to-bracket"></i> Login as
+                    Admin</button>
+            </div>
+            <div class="tc" id="atU">
+                <div class="fg"><label>Email</label>
+                    <div class="iw"><i class="fas fa-envelope"></i><input type="email" id="uE"
+                            placeholder="Enter your email" autocapitalize="off" autocomplete="off"></div>
+                </div>
+                <div class="fg"><label>Password</label>
+                    <div class="iw"><i class="fas fa-lock"></i><input type="password" id="uP"
+                            placeholder="Enter password"></div>
+                </div>
+                <button class="btn btn-p" onclick="uLogin()"><i class="fas fa-arrow-right-to-bracket"></i> Login as
+                    Student</button>
+                <div class="ff">New student? <button class="link-btn" onclick="goSig()">Sign up here</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="page sp" id="sigPage">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="ic"><i class="fas fa-user-plus"></i></div>
+                <h1>Student <span>Sign Up</span></h1>
+                <p>Create your account</p>
+            </div>
+            <div class="fg"><label>Full Name</label>
+                <div class="iw"><i class="fas fa-user"></i><input type="text" id="sN" placeholder="Enter your full name"
+                        autocomplete="off"></div>
+            </div>
+            <div class="fg"><label>Phone Number</label>
+                <div class="iw"><i class="fas fa-phone"></i><input type="tel" id="sPh" placeholder="e.g., 9876543210"
+                        maxlength="10" autocomplete="off"></div>
+            </div>
+            <div class="fg"><label>Roll Number</label>
+                <div class="iw"><i class="fas fa-id-card"></i><input type="text" id="sR" placeholder="e.g., 22A51A0501"
+                        autocomplete="off" autocapitalize="off"></div>
+            </div>
+            <div class="fg"><label>Email</label>
+                <div class="iw"><i class="fas fa-envelope"></i><input type="email" id="sE"
+                        placeholder="Enter your email" autocapitalize="off" autocomplete="off"></div>
+            </div>
+            <div class="fg"><label>Password</label>
+                <div class="iw"><i class="fas fa-lock"></i><input type="password" id="sP"
+                        placeholder="Min 4 characters"></div>
+            </div>
+            <div class="fg"><label>Confirm Password</label>
+                <div class="iw"><i class="fas fa-shield-halved"></i><input type="password" id="sC"
+                        placeholder="Re-enter password"></div>
+            </div>
+            <button class="btn btn-p" onclick="uSig()"><i class="fas fa-check"></i> Create Account</button>
+            <div class="ff">Already have an account? <button class="link-btn" onclick="goLog()">Login here</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASH -->
+    <div class="page dp" id="aDash">
+        <header class="dh">
+            <div class="brand">
+                <div class="dot"></div><span>Edu<em>Vault</em></span>
+            </div>
+            <div class="ui">
+                <div class="av">DN</div><button class="lo" onclick="logout()"><i class="fas fa-sign-out-alt"></i>
+                    Logout</button>
+            </div>
+        </header>
+        <main class="db">
+            <div class="sg">
+                <div class="sc">
+                    <div class="si g"><i class="fas fa-file-pdf"></i></div>
+                    <div class="sn" id="xN">0</div>
+                    <div class="sl">Total Notes</div>
+                </div>
+                <div class="sc">
+                    <div class="si b"><i class="fas fa-users"></i></div>
+                    <div class="sn" id="xU">0</div>
+                    <div class="sl">Students</div>
+                </div>
+                <div class="sc">
+                    <div class="si o"><i class="fas fa-download"></i></div>
+                    <div class="sn" id="xD">0</div>
+                    <div class="sl">Downloads</div>
+                </div>
+                <div class="sc">
+                    <div class="si r"><i class="fas fa-layer-group"></i></div>
+                    <div class="sn" id="xS">0</div>
+                    <div class="sl">Subjects</div>
+                </div>
+            </div>
+            <div class="at">
+                <button class="atb active" onclick="aTab('notes')"><i class="fas fa-file-pdf"></i> <span
+                        class="tl">Notes</span></button>
+                <button class="atb" onclick="aTab('upload')"><i class="fas fa-cloud-arrow-up"></i> <span
+                        class="tl">Upload</span></button>
+                <button class="atb" onclick="aTab('stu')"><i class="fas fa-users-gear"></i> <span
+                        class="tl">Students</span></button>
+                <button class="atb" onclick="aTab('settings')"><i class="fas fa-gear"></i> <span
+                        class="tl">Settings</span></button>
+            </div>
+            <div class="ap active" id="pN">
+                <div class="sh">
+                    <h2>Uploaded Notes</h2>
+                    <div class="sbx"><i class="fas fa-search"></i><input type="text" id="aS" placeholder="Search..."
+                            oninput="rAN()"></div>
+                </div>
+                <div class="fc" id="aFc"></div>
+                <div class="ng" id="aN"></div>
+            </div>
+            <div class="ap" id="pU">
+                <div class="uc" style="margin-bottom:0">
+                    <h3><i class="fas fa-cloud-arrow-up"></i> Upload New Note / PDF</h3>
+                    <div class="uf">
+                        <div class="fr">
+                            <div class="fg" style="margin:0"><label>Note Title</label>
+                                <div class="iw"><i class="fas fa-heading"></i><input type="text" id="nT"
+                                        placeholder="e.g., Chapter 1 Notes"></div>
+                            </div>
+                            <div class="fg" style="margin:0"><label>Subject</label>
+                                <div class="iw"><i class="fas fa-book"></i><select id="nS"
+                                        style="padding-left:40px;appearance:none">
+                                        <option value="Mathematics">Mathematics</option>
+                                        <option value="Physics">Physics</option>
+                                        <option value="Chemistry">Chemistry</option>
+                                        <option value="Biology">Biology</option>
+                                        <option value="English">English</option>
+                                        <option value="Computer Science">Computer Science</option>
+                                        <option value="Hindi">Hindi</option>
+                                        <option value="Other">Other</option>
+                                    </select></div>
+                            </div>
+                        </div>
+                        <div class="fg" style="margin:0"><label>Description</label>
+                            <div class="tw"><i class="fas fa-align-left"></i><textarea id="nD"
+                                    placeholder="Brief description..."></textarea></div>
+                        </div>
+                        <div class="fd" id="fDr"><i class="fas fa-file-arrow-up"></i>
+                            <p>Tap to select file</p>
+                            <p style="font-size:.72rem;margin-top:4px;color:#555">PDF, DOC, PPT, Images — Max 10MB</p>
+                            <input type="file" id="nF" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.txt">
+                            <div class="fn" id="fN" style="display:none"></div>
+                        </div>
+                        <button class="btn btn-p" onclick="upN()"><i class="fas fa-upload"></i> Upload Note</button>
+                    </div>
+                </div>
+            </div>
+            <div class="ap" id="pS">
+                <div class="sh">
+                    <h2>Registered Students</h2>
+                    <div class="sbx"><i class="fas fa-search"></i><input type="text" id="sS" placeholder="Search..."
+                            oninput="rST()"></div>
+                </div>
+                <div class="STR" id="sTW"></div>
+            </div>
+            <div class="ap" id="pSet">
+                <div class="settings-card">
+                    <h3><i class="fas fa-key"></i> Password Settings</h3>
+                    <div class="reset-info">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Reset password mottu nunchi current password cancel avuthundi. Inka login ayina
+                            <strong>new password</strong> tho ne login cheyyali.</span>
+                    </div>
+                    <div id="resetBtnWrap">
+                        <button class="btn btn-w" onclick="showResetForm()"><i class="fas fa-rotate-right"></i> Reset
+                            Password</button>
+                    </div>
+                    <div class="pwd-reset-form" id="pwdResetForm">
+                        <div class="fg"><label>New Password</label>
+                            <div class="iw"><i class="fas fa-lock"></i><input type="password" id="rpN"
+                                    placeholder="Enter new password"></div>
+                        </div>
+                        <div class="fg"><label>Confirm New Password</label>
+                            <div class="iw"><i class="fas fa-shield-halved"></i><input type="password" id="rpC"
+                                    placeholder="Re-enter new password"></div>
+                        </div>
+                        <div style="display:flex;gap:10px">
+                            <button class="btn btn-s" style="flex:1" onclick="hideResetForm()"><i
+                                    class="fas fa-times"></i> Cancel</button>
+                            <button class="btn btn-p" style="flex:1" onclick="doReset()"><i class="fas fa-check"></i>
+                                Reset Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- USER DASH -->
+    <div class="page dp" id="uDash">
+        <header class="dh">
+            <div class="brand">
+                <div class="dot"></div><span>Edu<em>Vault</em></span>
+            </div>
+            <div class="ui"><span class="un" id="uG" style="font-size:.84rem;color:var(--muted);display:none"></span>
+                <div class="av" id="uA">S</div><button class="lo" onclick="logout()"><i class="fas fa-sign-out-alt"></i>
+                    Logout</button>
+            </div>
+        </header>
+        <main class="db">
+            <div class="sg">
+                <div class="sc">
+                    <div class="si g"><i class="fas fa-file-pdf"></i></div>
+                    <div class="sn" id="yN">0</div>
+                    <div class="sl">Available Notes</div>
+                </div>
+                <div class="sc">
+                    <div class="si o"><i class="fas fa-download"></i></div>
+                    <div class="sn" id="yD">0</div>
+                    <div class="sl">Your Downloads</div>
+                </div>
+                <div class="sc">
+                    <div class="si b"><i class="fas fa-layer-group"></i></div>
+                    <div class="sn" id="yS">0</div>
+                    <div class="sl">Subjects</div>
+                </div>
+            </div>
+            <div class="sh">
+                <h2>Browse Notes</h2>
+                <div class="sbx"><i class="fas fa-search"></i><input type="text" id="uS" placeholder="Search..."
+                        oninput="rUN()"></div>
+            </div>
+            <div class="fc" id="uFc"></div>
+            <<div class="ng" id="uN">
+    </div>
+    </main>
+    </div>
+
+    <!-- MODALS -->
+    <div class="mo" id="mDN">
+        <div class="mb"><i class="fas fa-trash-can bi" style="color:var(--danger)"></i>
+            <h3>Delete Note?</h3>
+            <p>This note will be permanently deleted.</p>
+            <div class="ma"><button class="btn btn-s" onclick="cM('mDN')">Cancel</button><button class="btn btn-d"
+                    id="cDN">Delete</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mDS">
+        <div class="mb"><i class="fas fa-user-slash bi" style="color:var(--danger)"></i>
+            <h3>Remove Student?</h3>
+            <p id="dSM">Student will be removed.</p>
+            <div class="ma"><button class="btn btn-s" onclick="cM('mDS')">Cancel</button><button class="btn btn-d"
+                    id="cDS">Remove</button></div>
+        </div>
+    </div>
+    <div class="mo" id="mVS">
+        <div class="mb" style="text-align:left">
+            <div style="text-align:center;margin-bottom:16px">
+                <div style="width:52px;height:52px;border-radius:14px;background:var(--accent-glow);border:1px solid rgba(0,214,143,.25);display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:var(--accent)"
+                    id="vAv">S</div>
+            </div>
+            <h3 style="text-align:center;margin-bottom:14px" id="vNm">Name</h3>
+            <div class="vd">
+                <div class="vdr"><span class="vl"><i class="fas fa-phone" style="margin-right:5px"></i>Phone</span><span
+                        class="vv" id="vPh">-</span></div>
+                <div class="vdr"><span class="vl"><i class="fas fa-id-card" style="margin-right:5px"></i>Roll
+                        No</span><span class="vv" id="vRl">-</span></div>
+                <div class="vdr"><span class="vl"><i class="fas fa-envelope"
+                            style="margin-right:5px"></i>Email</span><span class="vv" style="color:var(--accent)"
+                        id="vEm">-</span></div>
+                <div class="vdr"><span class="vl"><i class="fas fa-lock"
+                            style="margin-right:5px"></i>Password</span><span class="vv"
+                        style="font-family:monospace;background:var(--card);padding:3px 9px;border-radius:5px"
+                        id="vPw">-</span></div>
+                <div class="vdr"><span class="vl"><i class="fas fa-calendar"
+                            style="margin-right:5px"></i>Joined</span><span class="vv" id="vDt">-</span></div>
+                <div class="vdr"><span class="vl"><i class="fas fa-download"
+                            style="margin-right:5px"></i>Downloads</span><span class="vv"
+                        style="color:var(--warning);font-weight:700" id="vDl">0</span></div>
+            </div>
+            <button class="btn btn-s" style="margin-top:16px" onclick="cM('mVS')"><i class="fas fa-times"></i>
+                Close</button>
+        </div>
+    </div>
+
+    <script>
+        var HL = false, HI = !!window.indexedDB, _m = {};
+        try { var _k = '__t' + Date.now(); localStorage.setItem(_k, '1'); if (localStorage.getItem(_k) === '1') { HL = true; localStorage.removeItem(_k); } } catch (e) { }
+        function ds(k, v) { _m[k] = v; if (HL) try { localStorage.setItem('e_' + k, JSON.stringify(v)); } catch (e) { } }
+        function dg(k) { if (_m[k] !== undefined) return _m[k]; if (HL) try { var d = localStorage.getItem('e_' + k); if (d) { _m[k] = JSON.parse(d); return _m[k]; } } catch (e) { } return null; }
+        function gU() { return dg('u') || []; } function sU(a) { ds('u', a); }
+        function gN() { return dg('n') || []; } function sN(a) { ds('n', a); }
+        function gDl(em) { return (dg('dl') || {})[em] || []; }
+        function aDl(em, nid) { var a = dg('dl') || {}; if (!a[em]) a[em] = []; if (a[em].indexOf(nid) === -1) a[em].push(nid); ds('dl', a); }
+        function gAP() { return dg('ap') || { username: 'DINESH', password: 'DINESH_222' }; }
+        function sAP(a) { ds('ap', a); }
+        var _fm = {};
+        function oDB() { return new Promise(function (r, j) { if (!HI) { j('n'); return; } var q = indexedDB.open('EVDB', 1); q.onupgradeneeded = function (e) { var db = e.target.result; if (!db.objectStoreNames.contains('f')) db.createObjectStore('f', { keyPath: 'id' }); }; q.onsuccess = function () { r(q.result); }; q.onerror = function () { j(q.error); }; }); }
+        function fSt(id, b) { _fm[id] = b; return oDB().then(function (db) { return new Promise(function (r, j) { var tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put({ id: id, blob: b }); tx.oncomplete = r; tx.onerror = j; }); }).catch(function () { }); }
+        function fGt(id) { if (_fm[id]) return Promise.resolve(_fm[id]); return oDB().then(function (db) { return new Promise(function (r, j) { var tx = db.transaction('f', 'readonly'); var q = tx.objectStore('f').get(id); q.onsuccess = function () { var d = q.result; if (d) { _fm[id] = d.blob; r(d.blob); } else r(null); }; q.onerror = j; }); }).catch(function () { return Promise.resolve(null); }); }
+        function fDl(id) { delete _fm[id]; return oDB().then(function (db) { return new Promise(function (r, j) { var tx = db.transaction('f', 'readwrite'); tx.objectStore('f').delete(id); tx.oncomplete = r; tx.onerror = j; }); }).catch(function () { }); }
+
+        var cA = null, cU = null, sF = null, aF = 'All', pE = '';
+        function toast(m, t) { t = t || 'info'; var ic = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' }; var e = document.createElement('div'); e.className = 'toast ' + t; e.innerHTML = '<i class="fas ' + (ic[t] || ic.info) + '"></i><span>' + m + '</span>'; document.getElementById('toastC').appendChild(e); setTimeout(function () { if (e.parentNode) e.remove(); }, 3200); }
+        function sP(id) { var p = document.querySelectorAll('.page'); for (var i = 0; i < p.length; i++)p[i].classList.remove('active'); document.getElementById(id).classList.add('active'); }
+        function sTab(t) { var b = document.querySelectorAll('.tab-btn'), c = document.querySelectorAll('.tc'); b[0].classList.remove('active'); b[1].classList.remove('active'); c[0].classList.remove('active'); c[1].classList.remove('active'); if (t === 'admin') { b[0].classList.add('active'); c[0].classList.add('active'); } else { b[1].classList.add('active'); c[1].classList.add('active'); } document.getElementById('sBnr').style.display = 'none'; }
+        function goSig() { pE = ''; document.getElementById('sBnr').style.display = 'none'; sP('sigPage'); }
+        function goLog() { sP('loginPage'); sTab('user'); if (pE) { document.getElementById('uE').value = pE; document.getElementById('uP').value = ''; setTimeout(function () { document.getElementById('uP').focus(); }, 100); } }
+        function oM(id) { document.getElementById(id).classList.add('active'); }
+        function cM(id) { document.getElementById(id).classList.remove('active'); }
+
+        function aLogin() { var u = document.getElementById('aU').value.trim(), p = document.getElementById('aP').value.trim(); if (!u || !p) { toast('Fill in all fields', 'error'); return; } var ap = gAP(); if (u !== ap.username || p !== ap.password) { toast('Invalid credentials', 'error'); return; } cA = 1; aF = 'All'; sP('aDash'); rAD(); toast('Welcome, DINESH!', 'success'); }
+
+        function uSig() {
+            var nm = document.getElementById('sN').value.trim(), ph = document.getElementById('sPh').value.trim(), rl = document.getElementById('sR').value.trim(), em = document.getElementById('sE').value.trim(), pw = document.getElementById('sP').value, cn = document.getElementById('sC').value;
+            if (!nm) { toast('Enter your name', 'error'); return; }
+            if (!ph || ph.length < 10 || !(/^\d+$/.test(ph))) { toast('Enter valid 10-digit phone number', 'error'); return; }
+            if (!rl) { toast('Enter your roll number', 'error'); return; }
+            if (!em || em.indexOf('@') === -1 || em.indexOf('.') === -1) { toast('Enter a valid email', 'error'); return; }
+            if (!pw || pw.length < 4) { toast('Password min 4 chars', 'error'); return; }
+            if (pw !== cn) { toast('Passwords dont match', 'error'); return; }
+            var us = gU(); for (var i = 0; i < us.length; i++) { if (us[i].email === em.toLowerCase()) { toast('Email already registered', 'error'); return; } }
+            us.push({ name: nm, phone: ph, roll: rl, email: em.toLowerCase(), password: pw, joined: new Date().toISOString() }); sU(us); pE = em.toLowerCase();
+            toast('Account created!', 'success');
+            document.getElementById('sN').value = ''; document.getElementById('sPh').value = ''; document.getElementById('sR').value = ''; document.getElementById('sE').value = ''; document.getElementById('sP').value = ''; document.getElementById('sC').value = '';
+            sP('loginPage'); sTab('user'); document.getElementById('uE').value = pE; document.getElementById('uP').value = '';
+            setTimeout(function () { document.getElementById('uP').focus(); }, 100);
+            var bn = document.getElementById('sBnr'); bn.style.display = 'flex'; bn.className = 'sb'; bn.innerHTML = '<i class="fas fa-check-circle"></i><span>Account created! Enter password to login.</span>';
+        }
+
+        function uLogin() { var em = document.getElementById('uE').value.trim().toLowerCase(), pw = document.getElementById('uP').value; if (!em) { toast('Enter email', 'error'); return; } if (!pw) { toast('Enter password', 'error'); return; } var us = gU(), u = null; for (var i = 0; i < us.length; i++) { if (us[i].email === em && us[i].password === pw) { u = us[i]; break; } } if (!u) { toast('Invalid email or password', 'error'); return; } cU = u; document.getElementById('uG').textContent = 'Hi, ' + u.name.split(' ')[0]; document.getElementById('uG').style.display = 'block'; document.getElementById('uA').textContent = u.name.charAt(0).toUpperCase(); aF = 'All'; pE = ''; document.getElementById('sBnr').style.display = 'none'; sP('uDash'); rUD(); toast('Welcome, ' + u.name.split(' ')[0] + '!', 'success'); }
+
+        function logout() { cA = null; cU = null; sF = null; aF = 'All'; pE = ''; document.getElementById('sBnr').style.display = 'none'; document.getElementById('aU').value = ''; document.getElementById('aP').value = ''; document.getElementById('uE').value = ''; document.getElementById('uP').value = ''; sP('loginPage'); sTab('admin'); toast('Logged out', 'info'); }
+
+        /* Reset Password */
+        function showResetForm() { document.getElementById('resetBtnWrap').style.display = 'none'; document.getElementById('pwdResetForm').classList.add('active'); document.getElementById('rpN').value = ''; document.getElementById('rpC').value = ''; setTimeout(function () { document.getElementById('rpN').focus(); }, 150); }
+        function hideResetForm() { document.getElementById('pwdResetForm').classList.remove('active'); document.getElementById('rpN').value = ''; document.getElementById('rpC').value = ''; document.getElementById('resetBtnWrap').style.display = 'block'; }
+        function doReset() { var n = document.getElementById('rpN').value.trim(), c = document.getElementById('rpC').value.trim(); if (!n || n.length < 4) { toast('New password must be at least 4 characters', 'error'); return; } if (n !== c) { toast('Passwords do not match', 'error'); return; } var ap = gAP(); ap.password = n; sAP(ap); hideResetForm(); toast('Password reset successfully! Use new password to login next time.', 'success'); }
+
+        function aTab(t) { var b = document.querySelectorAll('.atb'), p = document.querySelectorAll('.ap'); for (var i = 0; i < b.length; i++)b[i].classList.remove('active'); for (var i = 0; i < p.length; i++)p[i].classList.remove('active'); if (t === 'notes') { b[0].classList.add('active'); document.getElementById('pN').classList.add('active'); } else if (t === 'upload') { b[1].classList.add('active'); document.getElementById('pU').classList.add('active'); } else if (t === 'stu') { b[2].classList.add('active'); document.getElementById('pS').classList.add('active'); rST(); } else { b[3].classList.add('active'); document.getElementById('pSet').classList.add('active'); } }
+
+        var nFI = document.getElementById('nF'), fDr = document.getElementById('fDr'), fNE = document.getElementById('fN');
+        nFI.addEventListener('change', function (e) { if (e.target.files.length > 0) { sF = e.target.files[0]; if (sF.size > 10 * 1024 * 1024) { toast('Max 10MB', 'error'); sF = null; nFI.value = ''; fNE.style.display = 'none'; return; } fNE.innerHTML = '<i class="fas fa-file"></i> ' + sF.name; fNE.style.display = 'flex'; } });
+        fDr.addEventListener('dragover', function (e) { e.preventDefault(); fDr.classList.add('dov'); });
+        fDr.addEventListener('dragleave', function () { fDr.classList.remove('dov'); });
+        fDr.addEventListener('drop', function (e) { e.preventDefault(); fDr.classList.remove('dov'); if (e.dataTransfer.files.length > 0) { sF = e.dataTransfer.files[0]; if (sF.size > 10 * 1024 * 1024) { toast('Max 10MB', 'error'); sF = null; return; } nFI.files = e.dataTransfer.files; fNE.innerHTML = '<i class="fas fa-file"></i> ' + sF.name; fNE.style.display = 'flex'; } });
+
+        function upN() { var ti = document.getElementById('nT').value.trim(), su = document.getElementById('nS').value, de = document.getElementById('nD').value.trim(); if (!ti) { toast('Enter title', 'error'); return; } if (!sF) { toast('Select file', 'error'); return; } var id = 'n_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6); fSt(id, sF).then(function () { var ns = gN(); ns.unshift({ id: id, title: ti, subject: su, description: de || 'No description', fileName: sF.name, fileSize: sF.size, uploadedBy: 'DINESH', uploadDate: new Date().toISOString(), downloads: 0 }); sN(ns); document.getElementById('nT').value = ''; document.getElementById('nD').value = ''; sF = null; nFI.value = ''; fNE.style.display = 'none'; rAD(); toast('Uploaded!', 'success'); aTab('notes'); }).catch(function () { toast('Upload failed', 'error'); }); }
+
+        var dNT = null;
+        function cDelN(nid) { dNT = nid; oM('mDN'); document.getElementById('cDN').onclick = function () { fDl(dNT).then(function () { var ns = gN(), f = []; for (var i = 0; i < ns.length; i++) { if (ns[i].id !== dNT) f.push(ns[i]); } sN(f); cM('mDN'); dNT = null; rAD(); toast('Deleted', 'success'); }).catch(function () { toast('Failed', 'error'); }); }; }
+
+        function dlN(nid) { fGt(nid).then(function (b) { if (!b) { toast('File not found', 'error'); return; } var ns = gN(), n = null; for (var i = 0; i < ns.length; i++) { if (ns[i].id === nid) { n = ns[i]; break; } } if (!n) { toast('Not found', 'error'); return; } try { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = n.fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); n.downloads = (n.downloads || 0) + 1; sN(ns); if (cU) aDl(cU.email, nid); if (cU) rUD(); else rAD(); toast('Download started!', 'success'); } catch (e) { toast('Download not supported', 'error'); } }).catch(function () { toast('Failed', 'error'); }); }
+
+        function rST() {
+            var w = document.getElementById('sTW'), q = (document.getElementById('sS').value || '').toLowerCase(), us = gU(); if (q) { var f = []; for (var i = 0; i < us.length; i++) { if (us[i].name.toLowerCase().indexOf(q) !== -1 || us[i].email.toLowerCase().indexOf(q) !== -1 || us[i].phone.indexOf(q) !== -1 || us[i].roll.toLowerCase().indexOf(q) !== -1) f.push(us[i]); } us = f; }
+            if (!us.length) { w.innerHTML = '<div class="es"><i class="fas fa-user-slash"></i><p>' + (q ? 'No match' : 'No students yet') + '</p></div>'; return; }
+            var h = '<table class="st"><thead><tr><th>#</th><th>Name</th><th class="hm">Phone</th><th class="hm">Roll No</th><th class="hm">Email</th><th class="hm">Password</th><th>DLs</th><th>Actions</th></tr></thead><tbody>';
+            for (var i = 0; i < us.length; i++) {
+                var u = us[i], dc = gDl(u.email).length;
+                h += '<tr><td style="color:var(--muted);font-size:.78rem">' + (i + 1) + '</td><td><span class="stn">' + esc(u.name) + '</span></td><td class="hm"><span class="std">' + esc(u.phone) + '</span></td><td class="hm"><span class="std">' + esc(u.roll) + '</span></td><td class="hm"><span class="ste">' + esc(u.email) + '</span></td><td class="hm"><span class="stp">' + esc(u.password) + '</span></td><td><span class="stdl">' + dc + '</span></td><td><button class="svb" onclick="vStu(\'' + u.email + '\')"><i class="fas fa-eye"></i></button><button class="sdb" onclick="cDelS(\'' + u.email + '\')"><i class="fas fa-trash"></i></button></td></tr>';
+            }
+            h += '</tbody></table>'; w.innerHTML = h;
+        }
+
+        function vStu(em) { var us = gU(), u = null; for (var i = 0; i < us.length; i++) { if (us[i].email === em) { u = us[i]; break; } } if (!u) return; document.getElementById('vAv').textContent = u.name.charAt(0).toUpperCase(); document.getElementById('vNm').textContent = u.name; document.getElementById('vPh').textContent = u.phone; document.getElementById('vRl').textContent = u.roll; document.getElementById('vEm').textContent = u.email; document.getElementById('vPw').textContent = u.password; document.getElementById('vDt').textContent = fDt(u.joined); document.getElementById('vDl').textContent = gDl(u.email).length; oM('mVS'); }
+
+        function cDelS(em) { var us = gU(), u = null; for (var i = 0; i < us.length; i++) { if (us[i].email === em) { u = us[i]; break; } } if (!u) return; document.getElementById('dSM').textContent = u.name + ' (' + u.roll + ') will be removed.'; oM('mDS'); document.getElementById('cDS').onclick = function () { var us2 = gU(), f = []; for (var i = 0; i < us2.length; i++) { if (us2[i].email !== em) f.push(us2[i]); } sU(f); cM('mDS'); rST(); rAD(); toast('Student removed', 'success'); }; }
+
+        function sCl(s) { var m = { Mathematics: 'sm-math', Physics: 'sm-phy', Chemistry: 'sm-chem', Biology: 'sm-bio', English: 'sm-eng', 'Computer Science': 'sm-cs', Hindi: 'sm-hin' }; return m[s] || 'sm-oth'; }
+        function fIc(n) { var e = n.split('.').pop().toLowerCase(), m = { pdf: 'fa-file-pdf', doc: 'fa-file-word', docx: 'fa-file-word', ppt: 'fa-file-powerpoint', pptx: 'fa-file-powerpoint', jpg: 'fa-file-image', jpeg: 'fa-file-image', png: 'fa-file-image', txt: 'fa-file-lines' }; return m[e] || 'fa-file'; }
+        function fSz(b) { if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(1) + ' KB'; return (b / 1048576).toFixed(1) + ' MB'; }
+        function fDt(iso) { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+        function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+        function sLs() { var ns = gN(), set = {}, a = ['All']; for (var i = 0; i < ns.length; i++)set[ns[i].subject] = true; for (var k in set) if (set.hasOwnProperty(k)) a.push(k); return a; }
+        function tDl() { var ns = gN(), s = 0; for (var i = 0; i < ns.length; i++)s += (ns[i].downloads || 0); return s; }
+        function sCn() { var ns = gN(), set = {}; for (var i = 0; i < ns.length; i++)set[ns[i].subject] = true; return Object.keys(set).length; }
+        function mDl() { if (!cU) return 0; return gDl(cU.email).length; }
+        function rFc(cid, md) { var c = document.getElementById(cid), ss = sLs(), h = ''; for (var i = 0; i < ss.length; i++) { var s = ss[i].replace(/'/g, "\\'"); h += '<button class="chip ' + (aF === ss[i] ? 'active' : '') + '" onclick="sFl(\'' + s + '\',\'' + md + '\')">' + ss[i] + '</button>'; } c.innerHTML = h; }
+        function sFl(f, md) { aF = f; var ch = document.querySelectorAll('.chip'); for (var i = 0; i < ch.length; i++)ch[i].classList.toggle('active', ch[i].textContent === f); if (md === 'a') rAN(); else rUN(); }
+        function nCH(n, d) { var h = '<div class="nc"><span class="ns ' + sCl(n.subject) + '">' + n.subject + '</span><div class="nt">' + esc(n.title) + '</div><div class="nd">' + esc(n.description) + '</div><div class="nm"><div class="an"><div class="md"></div>' + esc(n.uploadedBy) + '</div><span>' + fDt(n.uploadDate) + '</span></div><div class="nf"><span><i class="fas ' + fIc(n.fileName) + '" style="margin-right:3px"></i>' + esc(n.fileName) + '</span><span>' + fSz(n.fileSize) + '</span><span><i class="fas fa-download" style="margin-right:3px"></i>' + (n.downloads || 0) + '</span></div><div class="na"><button class="btn btn-sm btn-s" onclick="dlN(\'' + n.id + '\')"><i class="fas fa-download"></i> Download</button>'; if (d) h += '<button class="btn btn-sm btn-d" onclick="cDelN(\'' + n.id + '\')"><i class="fas fa-trash"></i> Delete</button>'; h += '</div></div>'; return h; }
+
+        function rAD() { document.getElementById('xN').textContent = gN().length; document.getElementById('xU').textContent = gU().length; document.getElementById('xD').textContent = tDl(); document.getElementById('xS').textContent = sCn(); rFc('aFc', 'a'); rAN(); }
+        function rAN() { var g = document.getElementById('aN'), q = (document.getElementById('aS').value || '').toLowerCase(), ns = gN().slice(); if (aF !== 'All') { var f = []; for (var i = 0; i < ns.length; i++)if (ns[i].subject === aF) f.push(ns[i]); ns = f; } if (q) { var s = []; for (var i = 0; i < ns.length; i++) { var n = ns[i]; if (n.title.toLowerCase().indexOf(q) !== -1 || n.subject.toLowerCase().indexOf(q) !== -1 || n.description.toLowerCase().indexOf(q) !== -1) s.push(n); } ns = s; } if (!ns.length) { g.innerHTML = '<div class="es" style="grid-column:1/-1"><i class="fas fa-folder-open"></i><p>' + (q ? 'No match' : 'No notes yet') + '</p></div>'; return; } var h = ''; for (var i = 0; i < ns.length; i++)h += nCH(ns[i], true); g.innerHTML = h; }
+
+        function rUD() { document.getElementById('yN').textContent = gN().length; document.getElementById('yD').textContent = mDl(); document.getElementById('yS').textContent = sCn(); rFc('uFc', 'u'); rUN(); }
+        function rUN() { var g = document.getElementById('uN'), q = (document.getElementById('uS').value || '').toLowerCase(), ns = gN().slice(); if (aF !== 'All') { var f = []; for (var i = 0; i < ns.length; i++)if (ns[i].subject === aF) f.push(ns[i]); ns = f; } if (q) { var s = []; for (var i = 0; i < ns.length; i++) { var n = ns[i]; if (n.title.toLowerCase().indexOf(q) !== -1 || n.subject.toLowerCase().indexOf(q) !== -1 || n.description.toLowerCase().indexOf(q) !== -1) s.push(n); } ns = s; } if (!ns.length) { g.innerHTML = '<div class="es" style="grid-column:1/-1"><i class="fas fa-folder-open"></i><p>' + (q ? 'No match' : 'No notes available') + '</p></div>'; return; } var h = ''; for (var i = 0; i < ns.length; i++)h += nCH(ns[i], false); g.innerHTML = h; }
+
+        document.getElementById('aP').addEventListener('keydown', function (e) { if (e.key === 'Enter') aLogin(); });
+        document.getElementById('uP').addEventListener('keydown', function (e) { if (e.key === 'Enter') uLogin(); });
+        document.getElementById('sC').addEventListener('keydown', function (e) { if (e.key === 'Enter') uSig(); });
+        document.getElementById('rpC').addEventListener('keydown', function (e) { if (e.key === 'Enter') doReset(); });
+
+        if (gN().length === 0) { sN([{ id: 's1', title: 'Quadratic Equations - Complete Guide', subject: 'Mathematics', description: 'Factorization, completing the square, quadratic formula with solved examples.', fileName: 'quadratic_equations.pdf', fileSize: 2048000, uploadedBy: 'DINESH', uploadDate: new Date(Date.now() - 259200000).toISOString(), downloads: 24 }, { id: 's2', title: "Newton's Laws of Motion", subject: 'Physics', description: 'All three laws with real-world examples and numerical problems.', fileName: 'newtons_laws.pdf', fileSize: 3145728, uploadedBy: 'DINESH', uploadDate: new Date(Date.now() - 172800000).toISOString(), downloads: 18 }, { id: 's3', title: 'Organic Chemistry - Hydrocarbons', subject: 'Chemistry', description: 'IUPAC nomenclature, preparation methods, and important reactions.', fileName: 'hydrocarbons_notes.pdf', fileSize: 4194304, uploadedBy: 'DINESH', uploadDate: new Date(Date.now() - 86400000).toISOString(), downloads: 31 }, { id: 's4', title: 'Cell Biology - Unit 2', subject: 'Biology', description: 'Cell structure, organelles, cell division with labeled diagrams.', fileName: 'cell_biology_unit2.pdf', fileSize: 5242880, uploadedBy: 'DINESH', uploadDate: new Date(Date.now() - 43200000).toISOString(), downloads: 15 }, { id: 's5', title: 'Python Programming Basics', subject: 'Computer Science', description: 'Variables, loops, functions, lists with practice exercises.', fileName: 'python_basics.pdf', fileSize: 2621440, uploadedBy: 'DINESH', uploadDate: new Date(Date.now() - 21600000).toISOString(), downloads: 42 }]); }
+    </script>
+</body>
+
+</html>
